@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d6b37">
+<title>Mały Mistrz – trening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ciepły trener na boisku – krótko, z uśmiechem, zawsze z „po co”.
+   IDEA: boisko jako droga postępów – piłka toczy się od własnej bramki (tydzień 1) do bramki rywala (tydzień 12).
+   PICTURE: murawa w pasy z linią postępu, piłką i trzema strefami etapów.
+   COLOUR and TYPE: zieleń murawy, biel linii, żółć piłki/koszulki; Baloo 2 + Nunito.
+   LAYOUT: jedna kolumna jak telefon, duże przyciski, dolne menu; trening = pełny ekran z wielkim zegarem. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7f1,#0b1a12);--card:light-dark(#ffffff,#12281b);--ink:light-dark(#10241a,#eaf5ec);--mut:light-dark(#4d6657,#a9c4b2);
+--grass:#0d6b37;--grass2:#13843f;--line:#ffffff;--sun:#ffd23f;--sun-ink:#3a2a00;--red:#e4572e;--sky:#2f80ed;--bd:light-dark(#d9e6dc,#23402e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,7vw,44px)}h2{font-size:26px}h3{font-size:20px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:12px 0}
+.mut{color:var(--mut)}.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;border:0;background:var(--sun);color:var(--sun-ink);font-weight:800;font-size:17px;text-decoration:none}
+.btn.big{min-height:64px;font-size:21px;width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--bd)}
+.btn.green{background:var(--grass);color:#fff}
+.btn:focus-visible,.tab:focus-visible,.unit:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:light-dark(#e3f1e6,#1b3a27);font-size:13px;font-weight:700;margin:2px 4px 2px 0}
+/* hero boisko */
+.hero{background:repeating-linear-gradient(90deg,var(--grass) 0 12.5%,var(--grass2) 12.5% 25%);color:#fff;padding:20px 16px 18px}
+.hero .wrap{padding:0}
+.pitch{width:100%;height:auto;display:block;margin-top:14px}
+.hero .lead{opacity:.95;margin:6px 0 0}
+/* units */
+.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.unit{border:2px solid var(--bd);background:var(--card);color:var(--ink);border-radius:18px;padding:12px 8px;text-align:center}
+.unit b{display:block;font:800 30px/1 "Baloo 2",sans-serif}
+.unit.done{border-color:var(--grass);background:light-dark(#e3f4e8,#173a25)}
+.unit.next{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 45%,transparent)}
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;border:0;background:none;color:var(--mut);padding:10px 2px;font-weight:800;font-size:13px;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab svg{width:24px;height:24px}
+.tab[aria-current=true]{color:var(--grass)}
+:root[data-theme=dark] .tab[aria-current=true]{color:var(--sun)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tab[aria-current=true]{color:var(--sun)}}
+/* plan grid */
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wk{border-radius:14px;padding:8px;text-align:center;border:2px solid var(--bd);background:var(--card);color:var(--ink)}
+.wk.cur{border-color:var(--sun)}
+.dots{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--grass)}
+.stage-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px}
+ol.order{padding-left:22px;margin:8px 0}ol.order li{margin:6px 0}
+/* exercise list */
+.ex{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px dashed var(--bd)}
+.ex:first-child{border-top:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--grass);color:#fff;display:grid;place-items:center;font-weight:800}
+.cat{font-size:12px;font-weight:800;text-transform:none;letter-spacing:0;color:var(--grass)}
+:root[data-theme=dark] .cat{color:var(--sun)}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+/* runner */
+#run{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none}
+#run.on{display:block}
+.rtop{position:sticky;top:0;background:var(--grass);color:#fff;padding:10px 14px;z-index:2}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.clock{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.clock .val b{font:800 clamp(56px,18vw,96px)/1 "Baloo 2",sans-serif}
+.clock .val span{display:block;font-weight:800;color:var(--mut)}
+.phase{text-align:center;font:800 24px/1.1 "Baloo 2",sans-serif;margin-top:6px}
+.why{background:light-dark(#fff7d6,#2f2a12);border-radius:16px;padding:12px 14px;margin:10px 0}
+.how{margin:6px 0 0;padding-left:20px}
+.video{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:10px 0}
+.video iframe{width:100%;height:560px;border:0;display:block;background:#fff}
+.camwrap{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:10px 0;aspect-ratio:4/3}
+.camwrap video,.camwrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.camfb{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;text-align:center}
+.camcnt{position:absolute;top:8px;right:10px;background:var(--sun);color:var(--sun-ink);border-radius:12px;padding:4px 12px;font:800 28px/1.2 "Baloo 2",sans-serif}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}.modal .card{max-width:440px;width:100%}
+.faces{display:flex;gap:10px;justify-content:center}.faces button{font-size:40px;width:76px;height:76px;border-radius:20px;border:2px solid var(--bd);background:var(--card)}
+.faces button[aria-pressed=true]{border-color:var(--sun);background:light-dark(#fff3c4,#3a3212)}
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font:800 clamp(26px,7vw,34px)/1 "Baloo 2",sans-serif;color:var(--grass)}
+:root[data-theme=dark] .stat b{color:var(--sun)}
+.hbar{display:grid;grid-template-columns:76px minmax(0,1fr) 52px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.hbar .t{height:18px;background:var(--bd);border-radius:9px;overflow:hidden}.hbar .t i{display:block;height:100%;background:var(--grass);border-radius:9px}
+.hbar .v{text-align:right;font-weight:800;white-space:nowrap}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{border-radius:14px;padding:8px 12px;background:var(--bd);font-weight:800;font-size:14px;opacity:.5}.badge.on{opacity:1;background:var(--sun);color:var(--sun-ink)}
+label.f{display:block;font-weight:800;margin:10px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--ink);padding:8px 12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font-weight:800}
+.seg button[aria-pressed=true]{border-color:var(--grass);background:var(--grass);color:#fff}
+.note{border-left:5px solid var(--red);padding:8px 12px;background:light-dark(#fdeee9,#2c1712);border-radius:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s ease-out}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<nav class="tabs" aria-label="Menu">
+ <button class="tab" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.5-1.2 3.5h-3.6L9 9.5z"/></svg>Start</button>
+ <button class="tab" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plan</button>
+ <button class="tab" data-v="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Ćwiczenia</button>
+ <button class="tab" data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Postępy</button>
+ <button class="tab" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+</nav>
+
+<section id="run" aria-live="polite"></section>
+<div class="modal" id="modal"><div class="card" id="modalc"></div></div>
+
+<script>
+{
+/* ================= DANE: ĆWICZENIA =================
+ ig = kod posta z profilu @flaviasilveriopt (fizjoterapeutka, „Youth Soccer PT”)
+ fifa = ćwiczenie z programu FIFA 11+ Kids
+ m: 'time' (sekundy) lub 'reps' (powtórzenia); side: na każdą stronę/nogę
+ d: dawka na etap 1/2/3 = [serie, od, do]; r = przerwa między seriami (s); cam = tryb kamery */
+const CATS={warm:'Rozgrzewka',react:'Szybkość i reakcja',plyo:'Skoki i lądowanie',bal:'Równowaga',coord:'Koordynacja',ball:'Piłka przy nodze',str:'Siła',core:'Mocny tułów',cool:'Wyciszenie'};
+const EX={
+f_bieg:{n:'Gra biegowa',c:'warm',fifa:1,m:'time',d:[[1,120,150],[1,150,180],[1,150,180]],r:0,
+ why:'Rozgrzewa mięśnie i budzi głowę – jak przed meczem. Rozgrzane mięśnie rzadziej się naciągają.',eff:['serce i płuca','zwinność','start do treningu'],
+ how:['Rozstaw 4 pachołki (albo butelki) w kwadrat ok. 5 × 5 m.','Biegaj między nimi: przodem, bokiem, tyłem, skipem.','Gdy rodzic klaśnie – zatrzymaj się na jednej nodze i zmień kierunek.'],
+ lv:['Spokojny trucht i bieg bokiem.','Dochodzą skipy i zatrzymania na klaśnięcie.','Szybkie zmiany kierunku i krótkie sprinty.']},
+ig_hip:{n:'Otwieranie bioder',c:'warm',ig:'DaoQiDZvmZT',m:'reps',side:1,d:[[2,8,10],[2,8,10],[3,8,10]],r:20,
+ why:'Ruchome biodra = swobodny bieg, łatwiejsze zwroty i mocniejszy strzał.',eff:['ruchomość bioder','długość kroku','siła strzału'],
+ how:['Zrób ruch pokazany na filmiku powoli i pod kontrolą.','Liczy się pełny zakres ruchu, nie szybkość.','Najpierw jedna strona, potem druga.']},
+ig_frog:{n:'Żabie skoki – gra',c:'warm',ig:'DffQC1kPXgp',m:'time',d:[[2,30,40],[2,30,40],[2,40,45]],r:30,
+ why:'Zabawa, która rozgrzewa i buduje moc nóg oraz zwinność.',eff:['moc nóg','zwinność','szybka reakcja'],
+ how:['Skacz jak żaba między pachołkami, na zmianę z rodzicem lub rodzeństwem.','Lądowanie miękkie, na dwie nogi.','Ścigajcie się – ale skoki mają być kontrolowane.']},
+ig_cones:{n:'Numer i sprint do pachołka',c:'react',ig:'DgJB87tvhXC',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:45,
+ why:'Szybki zawodnik najpierw szybko MYŚLI. Uczy reagować i ruszać w ułamku sekundy.',eff:['czas reakcji','pierwszy krok','przyspieszenie'],
+ how:['Ustaw 3–4 pachołki z numerami wokół siebie.','Rodzic woła numer – biegniesz, dotykasz pachołka i wracasz na środek.','Patrz – pomyśl – ruszaj!']},
+ig_reactbal:{n:'Reakcja i równowaga',c:'react',ig:'DdcPpidPTI1',m:'time',d:[[2,20,25],[2,20,30],[3,20,30]],r:40,
+ why:'Szybka reakcja, ale bez utraty równowagi – tak jak przy odbiorze piłki.',eff:['reakcja','równowaga','koordynacja'],
+ how:['Rób zadanie z filmiku: reaguj na sygnał rodzica.','Po każdej reakcji „zamroź się” stabilnie.','Szybko, ale pod kontrolą.']},
+ig_catch:{n:'Złap, zanim spadnie',c:'react',ig:'DdSBlR0PnPu',m:'reps',d:[[2,5,6],[3,6,8],[3,6,8]],r:30,
+ why:'Ćwiczy błyskawiczną reakcję całego ciała – przyda się przy każdej odbitej piłce.',eff:['refleks','szybkość','koordynacja oko–ręka'],
+ how:['Rodzic upuszcza przedmiot bez ostrzeżenia (jak na filmiku).','Startujesz i łapiesz, zanim dotknie podłogi.','Wracasz na start i od nowa.']},
+ig_quickfeet:{n:'Szybkie stopy: bok i przód–tył',c:'react',ig:'Dd9klvwSmLG',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:40,
+ why:'Lekkie, szybkie stopy pomagają ominąć rywala i szybko się ustawić.',eff:['szybkość stóp','koordynacja','praca kostek'],
+ how:['Seria 1: przeskoki bokiem przez linię.','Seria 2: przeskoki przód–tył.','Na palcach, cicho, krótko przy ziemi.']},
+ig_quick2:{n:'Szybciej w bok – 2 ćwiczenia',c:'react',ig:'DeaOEgdPpcG',m:'time',side:1,d:[[2,20,25],[2,20,30],[3,20,30]],r:40,
+ why:'Siła „na boki” i kontrola ciała pozwalają szybko zmieniać kierunek.',eff:['ruch boczny','siła bioder','równowaga'],
+ how:['Zrób oba ćwiczenia z filmiku, każde na obie strony.','Przerwa 30–45 s między seriami.','Najpierw kontrola, prędkość przyjdzie sama.']},
+ig_bandturn:{n:'Start i zwrot z gumą',c:'react',ig:'DesJA9AvaqZ',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:45,
+ why:'Uczy mocno ruszać i bezpiecznie hamować przy zwrotach.',eff:['zmiana kierunku','siła nóg','kontrola'],
+ how:['Guma w pasie, rodzic lekko ją trzyma z tyłu.','Ruszasz, hamujesz, obracasz się – jak na filmiku.','Opór ma być lekki – technika najważniejsza.']},
+ig_bandreact:{n:'3 skoki z gumą + reakcja',c:'react',ig:'DdKL1C6PnKw',m:'reps',side:1,d:[[2,3,3],[3,3,3],[3,3,3]],r:45,
+ why:'Łączy siłę, szybkość i reakcję na piłkę – jak w prawdziwej akcji.',eff:['moc','szybkość','reakcja'],
+ how:['Guma w pasie, rodzic trzyma lekko.','3 skoki w bok, potem reagujesz na rzuconą piłkę.','Seria w obie strony.']},
+f_skate:{n:'Skoki łyżwiarza',c:'plyo',fifa:1,m:'reps',side:1,d:[[2,6,8],[2,8,10],[3,8,10]],r:40,cam:'jump',
+ why:'Uczy odbijać się w bok i lądować na jednej nodze – chroni kolana i kostki.',eff:['skoczność','lądowanie','stabilne kolano'],
+ how:['Skok w bok z jednej nogi na drugą, jak łyżwiarz.','Ląduj miękko, kolano nad palcami (nie ucieka do środka).','Zatrzymaj się na chwilę po każdym lądowaniu.'],
+ lv:['Krótkie skoki, pauza 2 s po lądowaniu.','Dłuższe skoki, krótsza pauza.','Skoki płynne, z przeskokiem nad niską przeszkodą.']},
+f_onelegjump:{n:'Skoki na jednej nodze',c:'plyo',fifa:1,m:'reps',side:1,d:[[2,5,6],[2,6,8],[3,8,10]],r:45,cam:'jump',
+ why:'Silne, sprężyste nogi i bezpieczne lądowanie – mniej kontuzji kolan i kostek.',eff:['moc nóg','lądowanie','stabilność stawu skokowego'],
+ how:['Stań na jednej nodze, podskakuj w miejscu lub do przodu.','Ląduj cicho na śródstopiu, kolano lekko ugięte.','Kolano patrzy prosto, nie do środka.'],
+ lv:['Małe podskoki w miejscu.','Skoki do przodu i do tyłu.','Skoki w różne strony i przez linię.']},
+ig_knee:{n:'Wybicie z kolanem w górę',c:'plyo',ig:'DekQqb9SFBc',m:'reps',side:1,d:[[2,6,8],[3,8,10],[3,8,10]],r:40,cam:'jump',
+ why:'Buduje wybuchowość – szybszy start i wyższy wyskok do główki.',eff:['eksplozywność','siła nóg','miękkie lądowanie'],
+ how:['Odepchnij się mocno od podłoża i wyrzuć kolano w górę.','Wyląduj miękko i stabilnie.','Kontrola przed mocą!']},
+ig_pushland:{n:'Lądowanie mimo pchnięcia',c:'plyo',ig:'DdhA9TGy00J',m:'reps',side:1,d:[[2,5,5],[2,5,8],[3,6,8]],r:45,cam:'jump',
+ why:'Uczy stać mocno przy kontakcie z rywalem i lądować bez upadku.',eff:['stabilność','siła w kontakcie','lądowanie'],
+ how:['Wyskocz; rodzic delikatnie popycha w locie (jak na filmiku).','Ląduj pewnie i utrzymaj pozycję 2 sekundy.','Tylko lekkie pchnięcie – bezpieczeństwo przede wszystkim!']},
+ig_jumpsquat:{n:'Skok do przysiadu z gumą',c:'plyo',ig:'DeIGDrWPm4P',m:'reps',d:[[2,6,6],[3,6,8],[3,6,8]],r:60,cam:'jump',
+ why:'Silne nogi do walki o piłkę i kontrolowane lądowanie przy oporze.',eff:['siła nóg','moc','stabilność'],
+ how:['Guma lekko trzymana przez rodzica.','Skok, lądowanie w przysiadzie, zatrzymanie.','6–8 dobrych powtórzeń, nie więcej.']},
+ig_slplyo:{n:'Skoczność na jednej nodze',c:'plyo',ig:'Dcq698mSbBw',m:'reps',side:1,d:[[2,8,8],[3,8,10],[3,8,12]],r:60,cam:'jump',
+ why:'Najtrudniejsze skoki – moc i panowanie nad ciałem przy odbiciu i lądowaniu.',eff:['moc','szybkość','kontrola lądowania'],
+ how:['Mocne odbicie z jednej nogi, jak na filmiku.','Lądowanie kontrolowane, kolano nad palcami.','Każde powtórzenie: mocno i pewnie.']},
+f_stance:{n:'Stanie na jednej nodze z piłką',c:'bal',fifa:1,m:'time',side:1,d:[[2,20,30],[2,25,30],[3,30,30]],r:20,cam:'balance',
+ why:'Lepsza równowaga to mniej skręceń kostki i pewniejsze prowadzenie piłki.',eff:['równowaga','kostka i kolano','czucie ciała'],
+ how:['Stań na jednej nodze, kolano lekko ugięte.','Trzymaj piłkę i przekładaj ją wokół bioder.','Patrz przed siebie, brzuch napięty.'],
+ lv:['Piłka w rękach, przekładanie dookoła bioder.','Podrzuty piłki i łapanie.','Podania z rodzicem stojąc na jednej nodze.']},
+ig_balhip:{n:'Równowaga i kontrola bioder',c:'bal',ig:'Dfap7BUvvFg',m:'reps',side:1,d:[[2,6,8],[3,8,8],[3,8,8]],r:30,cam:'balance',
+ why:'Kontrola bioder na jednej nodze pomaga przy dryblingu i strzale.',eff:['równowaga','ruchomość bioder','koordynacja'],
+ how:['Stój na jednej nodze i rób ruch z piłką z filmiku.','Najpierw powoli i pewnie.','Potem trochę szybciej.']},
+ig_pressure:{n:'Równowaga pod presją',c:'bal',ig:'DfVc9cCvPQG',m:'time',d:[[2,15,15],[3,15,20],[3,20,20]],r:30,
+ why:'Na boisku ktoś zawsze przeszkadza. Uczy utrzymać się na nogach mimo przepychanki.',eff:['stabilność','siła tułowia','równowaga'],
+ how:['Stań stabilnie (jak na filmiku).','Rodzic delikatnie naciska dużą piłką z różnych stron.','Nie dajesz się przewrócić!']},
+ig_tennisbal:{n:'Równowaga + piłka tenisowa',c:'bal',ig:'DfQRf24vSxs',m:'time',d:[[2,15,20],[3,15,20],[3,20,20]],r:30,cam:'balance',
+ why:'Reagujesz na piłkę i jednocześnie trzymasz równowagę – jak przy przyjęciu.',eff:['równowaga','reakcja','skupienie'],
+ how:['Stań na jednej nodze.','Podrzucaj i łap piłkę tenisową.','Gdy idzie dobrze – rodzic rzuca w różne strony.']},
+ig_touches:{n:'Dotknięcia piłek na jednej nodze',c:'bal',ig:'De2VaL9PMBV',m:'reps',side:1,d:[[2,8,8],[3,8,10],[3,10,10]],r:30,cam:'balance',
+ why:'Dobra praca nóg zaczyna się od równowagi.',eff:['równowaga','stabilność','koordynacja'],
+ how:['Stoisz na jednej nodze.','Drugą stopą dotykasz kolejnych piłek wokół siebie.','Powoli i pod kontrolą.']},
+ig_handtouch:{n:'Dotknij celu stopą',c:'bal',ig:'DepKasOSg98',m:'reps',side:1,d:[[2,8,8],[3,8,10],[3,10,10]],r:30,cam:'balance',
+ why:'Uczy pewnie stać na jednej nodze, gdy druga pracuje.',eff:['równowaga','kontrola','kostka'],
+ how:['Stoisz na jednej nodze.','Drugą stopą dotykasz celów pokazywanych przez rodzica.','Wolno i stabilnie.']},
+ig_conesgame:{n:'Pachołki na głowie – gra',c:'bal',ig:'DcOzadMSuE7',m:'time',side:1,d:[[2,20,20],[2,20,30],[2,30,30]],r:20,cam:'balance',
+ why:'Zabawa, a ciało uczy się łapać równowagę jak przy zwrotach i kontakcie.',eff:['równowaga','czucie ciała','tułów'],
+ how:['Stań na jednej nodze.','Rodzic dokłada po jednym pachołku (np. na głowę, plecy).','Zmień nogę. Ma być wesoło, nie idealnie!']},
+ig_bodyctrl:{n:'Sięganie po piłkę',c:'coord',ig:'De7saDfvGJ9',m:'reps',side:1,d:[[2,6,6],[3,6,8],[3,8,8]],r:30,
+ why:'Ruchomość, równowaga i panowanie nad ciałem w jednym ćwiczeniu.',eff:['kontrola ciała','ruchomość','koordynacja'],
+ how:['Wykonaj ruch z filmiku: sięgnięcie do piłki i powrót.','Płynnie i bez pośpiechu.','Obie strony.']},
+ig_onepct:{n:'Wyzwanie 1% – wstań bez rąk',c:'coord',ig:'Df5cPXAvM4B',m:'reps',d:[[2,3,3],[2,3,5],[3,5,5]],r:30,
+ why:'Wygląda łatwo, a ćwiczy ruchomość, równowagę i kontrolę ciała naraz.',eff:['ruchomość','równowaga','siła nóg'],
+ how:['Usiądź na podłodze.','Wstań bez podpierania się rękami.','Nie wychodzi? Spróbuj z jedną ręką – i trenuj!']},
+ig_coord1:{n:'Koordynacja i równowaga',c:'coord',ig:'DbT08EQPnvz',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:30,
+ why:'Lepsza koordynacja = sprawniejszy ruch, szybsza reakcja i kontrola w każdej akcji.',eff:['koordynacja','równowaga','reakcja'],
+ how:['Wykonuj ćwiczenie z filmiku.','Powoli i pod kontrolą.','Liczy się dokładność.']},
+ig_tennisfoot:{n:'Ręka łapie, stopa gra',c:'coord',ig:'DfIoKAKP-9V',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:30,
+ why:'Głowa pracuje razem z rękami i nogami – jak u rozgrywającego.',eff:['koordynacja','skupienie','rytm'],
+ how:['Podrzucasz piłkę tenisową ręką.','W tym czasie dotykasz stopą piłki nożnej.','Najpierw wolno, potem szybciej.']},
+ig_cones_tennis:{n:'Pachołki i piłka tenisowa',c:'coord',ig:'DexPTzbPztY',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:30,
+ why:'Trenuje myślenie w ruchu – ciało i mózg pracują razem.',eff:['koordynacja','skupienie','praca nóg'],
+ how:['Podrzucasz piłkę tenisową.','Jednocześnie przekraczasz pachołki.','Kontrola przed prędkością.']},
+ig_funcoord:{n:'Zabawa w koordynację',c:'coord',ig:'DdO897ZS_O2',m:'time',d:[[2,20,20],[2,20,30],[3,20,30]],r:30,
+ why:'Koordynację da się trenować – i to może być super zabawa!',eff:['koordynacja','szybki ruch','kontrola ciała'],
+ how:['Zrób wyzwanie z filmiku razem z rodzicem.','Śmiech dozwolony!','Spróbuj pobić swój wynik.']},
+ig_protect:{n:'Ochrona piłki',c:'ball',ig:'DfDWiryPSfF',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:30,
+ why:'Uczy zasłonić piłkę ciałem i nie stracić jej pod presją obrońcy.',eff:['kontrola piłki','równowaga','siła tułowia'],
+ how:['Plecami opierasz się o dużą piłkę/rodzica (jak na filmiku).','Stopą prowadzisz piłkę blisko siebie.','Kontrola, nie szybkość.']},
+ig_circle:{n:'Szybkie dotknięcia dookoła',c:'ball',ig:'Ddy8DOdy_R3',m:'time',d:[[2,20,25],[3,20,30],[3,25,30]],r:30,
+ why:'Szybkie stopy mają sens, gdy piłka zostaje przy nodze.',eff:['prowadzenie piłki','szybkie stopy','równowaga'],
+ how:['Poruszaj się dookoła koła/przeszkody, piłka blisko.','Krótkie, szybkie dotknięcia, lekko na palcach.','Raz w lewo, raz w prawo.']},
+f_push:{n:'Pompki',c:'str',fifa:1,m:'reps',d:[[2,5,8],[2,8,10],[3,8,10]],r:45,cam:'plank',
+ why:'Silne ręce i tułów pomagają w przepychankach i przy upadkach.',eff:['ramiona','tułów','bezpieczne upadki'],
+ how:['Ciało proste jak deska, brzuch napięty.','Opuszczaj się powoli, odpychaj się mocno.','Za trudno? Zacznij z kolanami na ziemi.'],
+ lv:['Pompki z kolanami na podłodze.','Pompki klasyczne, powoli.','Pompki z klaśnięciem w ramię rodzica (lekkie).']},
+ig_squatcalf:{n:'Przysiad + wspięcie na palce',c:'str',ig:'DeXFLvtSwZd',m:'reps',d:[[2,10,10],[3,10,12],[3,12,12]],r:45,cam:'squat',
+ why:'Siła nóg i kontrola kostek – podstawa biegu, skoku i stabilności.',eff:['siła nóg','kostki','równowaga'],
+ how:['Piłka w rękach nad głową.','Przysiad, potem wstanie i wspięcie na palce.','Wolno, kolana nad palcami.']},
+ig_stepup:{n:'Wejście na stopień',c:'str',ig:'Dd4vz_vvI4S',m:'reps',side:1,d:[[2,8,10],[3,10,12],[3,10,12]],r:45,
+ why:'Silniejsze biodra i nogi = stabilniejszy bieg i lepsza kontrola.',eff:['siła nóg','biodra','stabilność'],
+ how:['Wejdź na stabilny stopień/schodek (etap 1 bez gumy).','Od etapu 2 – lekka guma jak na filmiku.','Wolno, obie nogi.']},
+ig_slreach:{n:'Przysiad na jednej nodze z sięganiem',c:'str',ig:'Ddrqh8nzMPB',m:'reps',side:1,d:[[2,5,5],[3,5,8],[3,6,8]],r:45,cam:'balance',
+ why:'Siła i równowaga razem – jak przy nagłym hamowaniu.',eff:['siła nóg','równowaga','kontrola kolana'],
+ how:['Stań na jednej nodze.','Pochyl się i sięgnij po przedmiot, wróć.','Kolano nie ucieka do środka.']},
+ig_chop:{n:'Jedna noga + piłka nad głową',c:'str',ig:'DdwfWJ1yXiB',m:'reps',side:1,d:[[2,6,6],[2,6,8],[3,8,8]],r:40,
+ why:'Noga pracuje, a tułów utrzymuje równowagę, gdy ręce się ruszają.',eff:['siła nóg','równowaga','tułów'],
+ how:['Ruch nogi jak na filmiku.','Piłka przesuwa się nad głową i w dół.','Obie strony, spokojnie.']},
+ig_bandhip:{n:'Kroki w bok z gumą',c:'str',ig:'DdmqG19PLUI',m:'reps',side:1,d:[[2,10,10],[2,10,12],[3,10,12]],r:40,
+ why:'Silne boczne mięśnie bioder chronią kolana i przyspieszają zmiany kierunku.',eff:['biodra','ruch boczny','stabilne kolano'],
+ how:['Mini-guma na nogach.','Ruch w bok jak na filmiku.','Wolno, obie strony.']},
+ig_bandlat:{n:'Dwa ćwiczenia boczne z gumą',c:'str',ig:'DefTpzJPKgb',m:'time',d:[[2,20,25],[2,20,30],[3,25,30]],r:40,
+ why:'Siła „w bok”, równowaga i koordynacja – fundament dobrego ruchu.',eff:['siła boczna','równowaga','koordynacja'],
+ how:['Ćwiczenie 1 i 2 z filmiku.','Najpierw kontrola, potem tempo.','Lekka guma.']},
+ig_hipstr:{n:'Silne biodra i stabilny tułów',c:'str',ig:'Dcl5VYuSG6l',m:'reps',side:1,d:[[2,8,10],[3,10,12],[3,10,12]],r:40,
+ why:'Silne biodra i tułów to lepszy ruch w każdej akcji.',eff:['biodra','tułów','kontrola nogi'],
+ how:['Wykonaj ruch z filmiku.','Powoli, z pełną kontrolą.','Obie nogi.']},
+ig_fullbody:{n:'Siła całego ciała',c:'str',ig:'DeFEQ-gSSmt',m:'reps',d:[[2,8,10],[3,10,12],[3,10,12]],r:45,
+ why:'Panowanie nad własnym ciałem to też siła – bez ciężarów.',eff:['tułów','ręce','nogi'],
+ how:['Ruch w podporze jak na filmiku.','Plecy proste, brzuch napięty.','Jakość ważniejsza od szybkości.']},
+ig_kickseat:{n:'Mocniejszy strzał – guma na siedząco',c:'str',ig:'DfnnOhfS5QN',m:'reps',side:1,d:[[2,8,8],[3,8,10],[3,10,10]],r:40,
+ why:'Wzmacnia mięśnie, które pracują przy kopnięciu piłki.',eff:['siła strzału','mięśnie uda','kontrola'],
+ how:['Siad na ławce, lekka guma (jak na filmiku).','Ruch nogi powoli w obie strony.','Lekki opór – technika najpierw.']},
+ig_kickstand:{n:'Ruch strzału z gumą',c:'str',ig:'DfNNNqQyKZq',m:'reps',side:1,d:[[2,6,6],[2,6,8],[3,6,8]],r:45,
+ why:'Ćwiczy mięśnie strzału w ruchu podobnym do kopnięcia.',eff:['siła strzału','biodro','równowaga'],
+ how:['Guma przy stopie, rodzic trzyma.','Ruch jak przy strzale – kontrolowany.','Lekki opór, 6–8 dobrych powtórzeń.']},
+ig_shotcore:{n:'Fundament mocnego strzału',c:'str',ig:'DgDW-VESqE_',m:'reps',side:1,d:[[2,6,6],[3,8,8],[3,8,8]],r:40,
+ why:'Mocny strzał bierze się z tułowia, bioder i koordynacji – nie tylko z nóg.',eff:['tułów','kontrola bioder','siła nóg'],
+ how:['Ćwiczenie z rodzicem jak na filmiku.','Najpierw jakość, potem szybkość.','Po 8 kontrolowanych powtórzeń.']},
+f_spider:{n:'Spiderman – czworakowanie',c:'core',fifa:1,m:'time',d:[[2,20,20],[2,20,30],[3,25,30]],r:30,
+ why:'Wzmacnia tułów, barki i biodra – całe ciało pracuje razem.',eff:['tułów','barki','koordynacja'],
+ how:['Podpór na dłoniach i stopach, biodra nisko.','Idź do przodu jak Spiderman: ręka i przeciwna noga.','Plecy płasko, głowa w linii.'],
+ lv:['Wolne kroki do przodu.','Kroki do przodu i w bok.','Szybciej, także do tyłu.']},
+ig_bandcore:{n:'Brzuch, biodra, kontrola z gumą',c:'core',ig:'Df-6OtBSiXY',m:'reps',d:[[2,6,8],[2,8,10],[3,8,10]],r:30,
+ why:'Jeden ruch, cztery korzyści: brzuch, biodra, koordynacja, kontrola.',eff:['tułów','biodra','kontrola'],
+ how:['Leżenie na plecach, guma na stopach (jak na filmiku).','Ruch bardzo powolny.','Plecy przyklejone do podłogi.']},
+ig_altkicks:{n:'Naprzemienne wymachy nóg',c:'core',ig:'DeSWA2cvfMU',m:'reps',d:[[2,16,16],[2,20,20],[3,20,20]],r:30,
+ why:'Mocny środek ciała = lepsza równowaga i stabilność na boisku.',eff:['brzuch','tułów','kontrola'],
+ how:['Nogi proste, wymachy na zmianę.','Brzuch napięty, ruch kontrolowany.','Liczba = suma obu nóg.']},
+ig_corehold:{n:'Mocny tułów – utrzymaj pozycję',c:'core',ig:'DdXJ6SxPAL-',m:'time',d:[[2,15,20],[3,20,30],[3,25,30]],r:30,cam:'plank',
+ why:'Silny tułów pomaga stać pewnie i panować nad ciałem w kontakcie.',eff:['tułów','stabilność','postawa'],
+ how:['Pozycja jak na filmiku – ciało jak deska.','Brzuch napięty, oddychaj spokojnie.','Lepiej krócej, ale prosto.']},
+ig_situpthrow:{n:'Brzuszki z rzutem piłki',c:'core',ig:'Dc_rZO_yLwW',m:'reps',d:[[2,8,10],[3,10,12],[3,10,12]],r:30,
+ why:'Trening siły jak zabawa – tułów silny i szybki.',eff:['brzuch','moc tułowia','reakcja'],
+ how:['Leżysz, rodzic rzuca piłkę.','Łapiesz, robisz skłon i odrzucasz.','Spokojnie i pod kontrolą.']},
+ig_ballspeed:{n:'Fundament szybkości – piłka gimnastyczna',c:'core',ig:'DfxuolkSs9T',m:'time',d:[[2,15,15],[2,15,20],[3,15,20]],r:30,
+ why:'Szybkość zaczyna się od siły, koordynacji i kontroli ciała.',eff:['tułów','koordynacja','fundament szybkości'],
+ how:['Podpór na dużej piłce (rodzic ją przytrzymuje).','Ruch nóg jak na filmiku.','Najpierw jakość, szybkość później.']},
+f_roll:{n:'Przewroty bokiem – bezpieczne upadanie',c:'cool',fifa:1,m:'reps',d:[[1,4,6],[2,4,6],[2,6,6]],r:20,
+ why:'Każdy piłkarz się przewraca. Umiejętny upadek chroni przed urazem ręki i barku.',eff:['bezpieczny upadek','czucie ciała','zwinność'],
+ how:['Na miękkim podłożu (trawa, materac).','Przetocz się bokiem, ręce przy sobie – nie podpieraj się.','Wstań szybko i gotowy do gry!'],
+ lv:['Przetaczanie bokiem z kolan.','Z przysiadu w przetoczenie i wstanie.','Z truchtu w przetoczenie i szybki powrót.']},
+ig_stretch:{n:'3 rozciągania bioder',c:'cool',ig:'DdFHEKovfkF',m:'time',side:1,d:[[3,20,25],[3,20,30],[3,25,30]],r:5,
+ why:'Rozluźnia biodra po treningu – ruch będzie swobodniejszy.',eff:['ruchomość bioder','rozluźnienie','powrót do spokoju'],
+ how:['Każda seria = jedno rozciąganie z filmiku.','Spokojnie, bez bólu – czuć tylko lekkie ciągnięcie.','Oddychaj powoli.']}
+};
+/* ================= PLAN: 3 etapy × 4 tygodnie, jednostki A/B/C ================= */
+const STAGES=[
+ {n:'Etap 1: Fundamenty',w:'tyg. 1–4',goal:'Uczymy się techniki: wolno, dokładnie, stabilnie.',
+  A:['f_bieg','ig_hip','ig_cones','f_skate','f_stance','ig_touches','ig_squatcalf','ig_corehold','ig_stretch'],
+  B:['f_bieg','ig_quickfeet','ig_knee','ig_handtouch','ig_stepup','ig_bandhip','f_push','f_spider','f_roll'],
+  C:['f_bieg','ig_catch','ig_coord1','ig_tennisfoot','ig_circle','ig_bodyctrl','ig_altkicks','ig_onepct','ig_stretch']},
+ {n:'Etap 2: Siła i skoczność',w:'tyg. 5–8',goal:'Więcej serii, trudniejsze wersje, pierwsze ćwiczenia z gumą.',
+  A:['f_bieg','ig_hip','ig_reactbal','f_onelegjump','ig_tennisbal','ig_balhip','ig_slreach','ig_bandcore','ig_stretch'],
+  B:['ig_frog','ig_quick2','ig_pushland','ig_pressure','ig_chop','ig_kickseat','f_push','ig_situpthrow','f_roll'],
+  C:['f_bieg','ig_bandturn','ig_cones_tennis','ig_protect','ig_circle','ig_bandlat','ig_shotcore','ig_ballspeed','ig_stretch']},
+ {n:'Etap 3: Moc i reakcja',w:'tyg. 9–12',goal:'Szybko i mocno – ale wciąż pod kontrolą.',
+  A:['f_bieg','ig_hip','ig_bandreact','ig_slplyo','ig_conesgame','ig_fullbody','ig_hipstr','ig_corehold','ig_stretch'],
+  B:['ig_frog','ig_cones','ig_jumpsquat','ig_knee','f_stance','ig_kickstand','ig_squatcalf','f_spider','f_roll'],
+  C:['f_bieg','ig_reactbal','ig_funcoord','ig_tennisfoot','ig_protect','ig_onepct','ig_slreach','ig_situpthrow','ig_stretch']}
+];
+const UNITS={A:'Równowaga i skoki',B:'Siła i szybkość',C:'Koordynacja i piłka'};
+const ORDER=['warm','react','plyo','bal','coord','ball','str','core','cool'];
+const TESTS=[{k:'bal',n:'Równowaga z zamkniętymi oczami',u:'s',max:60,h:'Stań na jednej nodze, zamknij oczy. Mierz czas do pierwszego dotknięcia ziemi drugą stopą (max 60 s). Lepsza noga.'},
+ {k:'hop',n:'Przeskoki przez linię w 20 s',u:'×',max:60,h:'Obunóż w bok przez linię. Liczymy każde przeskoczenie w 20 sekund.'},
+ {k:'jump',n:'Skok w dal z miejsca',u:'cm',max:220,h:'Obunóż, z miejsca, ląduj stabilnie. Mierz do pięty. Najlepsza z 3 prób.'},
+ {k:'push',n:'Pompki w 30 s',u:'×',max:40,h:'Tylko poprawne pompki (wersja z etapu dziecka). Liczy rodzic.'}];
+
+/* ================= STAN ================= */
+const KEY='malyMistrz_v1';
+let S={name:'',age:10,dur:30,sound:true,week:1,done:[],tests:[]};
+try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t)S=Object.assign(S,t)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stageOf=w=>w<=4?1:w<=8?2:3;
+const wkIn=w=>((w-1)%4)+1;
+const doneIn=w=>S.done.filter(x=>x.w===w).map(x=>x.u);
+const embedOK=window.self===window.top && location.protocol==='https:';
+
+function dose(id,w){
+ const e=EX[id],st=stageOf(w),[s0,lo,hi]=e.d[st-1],f=[0,.5,1,.5][wkIn(w)-1];
+ let a=lo+(hi-lo)*f;a=e.m==='time'?Math.round(a/5)*5:Math.round(a);
+ let s=s0+(S.dur>=40?1:0)-(S.dur<=20?1:0);if(e.c==='warm'||e.c==='cool')s=s0;
+ return{s:Math.max(1,s),a,side:!!e.side,m:e.m};
+}
+const doseTxt=(id,w)=>{const d=dose(id,w);return `${d.s} × ${d.a}${d.m==='time'?' s':' powt.'}${d.side?' na stronę':''}`};
+function estMin(w,u){
+ let t=0;for(const id of STAGES[stageOf(w)-1][u]){const d=dose(id,w),e=EX[id],per=(d.m==='time'?d.a:d.a*3.2)*(d.side?2:1);t+=d.s*per+(d.s-1)*e.r+75}
+ return Math.round(t/60);
+}
+
+/* ================= DŹWIĘK ================= */
+let AC=null;
+function beep(f=880,ms=150,vol=.25){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.value=vol;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.start(t);o.stop(t+ms/1000+.02)}catch(e){}}
+const sStart=()=>{beep(1046,420);vib(300)},sEnd=()=>{beep(784,180);setTimeout(()=>beep(1175,320),200);vib([120,80,120])},sTick=()=>beep(523,90,.18);
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let WL=null;async function wake(on){try{if(on&&'wakeLock' in navigator)WL=await navigator.wakeLock.request('screen');else if(WL){WL.release();WL=null}}catch(e){}}
+
+/* ================= WIDOKI ================= */
+let view='home';
+function nav(v){view=v;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v));render();scrollTo(0,0)}
+function pitchSVG(w){
+ const x=40+(w-1)/11*520;
+ let marks='';for(let i=1;i<=12;i++){const xi=40+(i-1)/11*520,d=doneIn(i).length;marks+=`<circle cx="${xi}" cy="100" r="${i===w?9:6}" fill="${d>=3?'#ffd23f':d>0?'#fff':'rgba(255,255,255,.35)'}" stroke="#fff" stroke-width="2"/>`}
+ return `<svg class="pitch" viewBox="0 0 600 170" role="img" aria-label="Boisko: tydzień ${w} z 12">
+ <rect x="4" y="4" width="592" height="162" rx="10" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
+ <line x1="300" y1="4" x2="300" y2="166" stroke="#fff" stroke-width="3" opacity=".85"/><circle cx="300" cy="85" r="34" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
+ <rect x="4" y="45" width="40" height="80" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><rect x="556" y="45" width="40" height="80" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
+ <rect x="590" y="62" width="8" height="46" fill="#ffd23f"/>
+ <text x="${40+1.5/11*520}" y="30" fill="#fff" font-family="Nunito,sans-serif" font-weight="800" font-size="15" text-anchor="middle">Fundamenty</text>
+ <text x="300" y="30" fill="#fff" font-family="Nunito,sans-serif" font-weight="800" font-size="15" text-anchor="middle">Siła i skoczność</text>
+ <text x="${40+9.5/11*520}" y="30" fill="#fff" font-family="Nunito,sans-serif" font-weight="800" font-size="15" text-anchor="middle">Moc i reakcja</text>
+ <line x1="40" y1="100" x2="560" y2="100" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+ <line x1="40" y1="100" x2="${x}" y2="100" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
+ ${marks}
+ <g transform="translate(${x},${100-30})"><ellipse cx="0" cy="34" rx="12" ry="4" fill="rgba(0,0,0,.25)"/><circle r="14" fill="#fff" stroke="#10241a" stroke-width="2"/><path d="M0-6l6 4-2 7h-8l-2-7z" fill="#10241a"/></g>
+ <text x="${x}" y="140" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" text-anchor="middle">tydz. ${w}</text>
+ </svg>`;
+}
+const CHEER=['Każdy trening robi z Ciebie lepszego piłkarza!','Mistrzowie też zaczynali od podstaw.','Dokładnie i spokojnie – szybkość przyjdzie sama.','Dziś trenujesz, jutro strzelasz!','Brawo za wytrwałość!'];
+function home(){
+ const w=S.week,st=STAGES[stageOf(w)-1],dn=doneIn(w),next=['A','B','C'].find(u=>!dn.includes(u));
+ const units=['A','B','C'].map(u=>`<button class="unit ${dn.includes(u)?'done':''} ${u===next?'next':''}" data-go="${u}"><b>${u}</b><span class="small">${UNITS[u]}</span><br><span class="small mut">~${estMin(w,u)} min ${dn.includes(u)?'· ✓':''}</span></button>`).join('');
+ const test=wkIn(w)===4||(S.tests.length===0)?`<div class="card"><h3>${S.tests.length?'Czas na test postępu!':'Zrób pierwszy test'}</h3><p class="mut small">${S.tests.length?'Koniec etapu – sprawdź, ile urosłeś/urosłaś w siłę i zręczność.':'Zmierz punkt startowy – za 4 tygodnie zobaczysz różnicę.'}</p><button class="btn ghost" data-v2="test">Zrób test (5 min)</button></div>`:'';
+ return `<header class="hero"><div class="wrap"><h1>Cześć${S.name?', '+esc(S.name):''}!</h1><p class="lead">${st.n} · tydzień ${w} z 12. ${CHEER[S.done.length%CHEER.length]}</p>${pitchSVG(w)}</div></header>
+ <div class="wrap">
+  ${next?`<button class="btn big" data-go="${next}">▶ Trening ${next}: ${UNITS[next]}</button>`:`<div class="card pop"><h2>Tydzień ${w} zaliczony! 🏆</h2><p>Trzy treningi zrobione. Odpocznij i przejdź dalej.</p>${w<12?`<button class="btn" data-week="${w+1}">Przejdź do tygodnia ${w+1}</button>`:'<p><b>Cały program ukończony – jesteś Małym Mistrzem!</b></p>'}</div>`}
+  <h2 style="margin-top:18px">Ten tydzień</h2><p class="mut small">3 treningi, najlepiej z dniem przerwy między nimi (np. pon–śr–pt).</p>
+  <div class="units">${units}</div>
+  ${test}
+  <div class="card"><h3>Cel etapu</h3><p>${st.goal}</p><p class="small mut">Potrzebne: piłka, kilka pachołków (mogą być butelki), piłka tenisowa, lekka mini-guma, stabilny stopień, opcjonalnie duża piłka gimnastyczna. Ćwiczenia z gumą i pchnięciem – zawsze z dorosłym.</p></div>
+ </div>`;
+}
+function planV(){
+ let h=`<div class="wrap"><h1>Plan 12 tygodni</h1><p class="mut">3 jednostki tygodniowo. Co 4 tygodnie nowy etap: trudniejsze ćwiczenia i więcej serii. W tygodniu 1→3 rośnie liczba powtórzeń/czas, tydzień 4 jest lżejszy i kończy się testem.</p>`;
+ STAGES.forEach((st,i)=>{h+=`<div class="stage-h"><h2>${st.n}</h2><span class="mut small">${st.w}</span></div><div class="weeks">`;
+  for(let w=i*4+1;w<=i*4+4;w++){const d=doneIn(w);h+=`<button class="wk ${w===S.week?'cur':''}" data-week="${w}"><b>Tydz. ${w}</b><div class="dots">${['A','B','C'].map(u=>`<i class="${d.includes(u)?'on':''}"></i>`).join('')}</div></button>`}
+  h+=`</div>`});
+ const w=S.week;
+ h+=`<h2 style="margin-top:24px">Tydzień ${w} – szczegóły</h2>`;
+ ['A','B','C'].forEach(u=>{h+=`<details class="card" ${u==='A'?'open':''}><summary>Trening ${u}: ${UNITS[u]} · ~${estMin(w,u)} min</summary>${STAGES[stageOf(w)-1][u].map((id,k)=>`<div class="ex"><span class="num">${k+1}</span><div><span class="cat">${CATS[EX[id].c]}</span><br><b>${EX[id].n}</b>${EX[id].fifa?' <span class="chip">FIFA 11+ Kids</span>':''}<br><span class="small mut">${doseTxt(id,w)}</span></div></div>`).join('')}<button class="btn" data-go="${u}" style="margin-top:8px">▶ Rozpocznij ${u}</button></details>`});
+ h+=`<div class="card"><h3>Dlaczego taka kolejność?</h3><ol class="order">
+ <li><b>Rozgrzewka</b> – cieplejsze mięśnie i stawy gotowe do pracy (tak zaczyna się FIFA 11+ Kids).</li>
+ <li><b>Szybkość i reakcja</b> – na świeżo, zanim przyjdzie zmęczenie, które spowalnia i psuje technikę.</li>
+ <li><b>Skoki i lądowanie</b> – też na świeżo: nauka miękkiego lądowania chroni kolana i kostki.</li>
+ <li><b>Równowaga i koordynacja</b> – czucie ciała, stabilne stawy.</li>
+ <li><b>Siła</b> – ciężar własnego ciała i lekkie gumy; technika przed obciążeniem.</li>
+ <li><b>Tułów</b> – stabilny „środek” łączy ręce i nogi.</li>
+ <li><b>Wyciszenie</b> – bezpieczne upadanie i spokojne rozciąganie.</li></ol>
+ <p class="small mut">Zasady progresji dla dzieci: najpierw jakość ruchu, potem więcej powtórzeń, dopiero potem trudniejsza wersja. 2–3 treningi w tygodniu z dniem przerwy. Ćwiczenia z profilu @flaviasilveriopt dobrano do tych bloków.</p></div></div>`;
+ return h;
+}
+function lib(){
+ let h=`<div class="wrap"><h1>Wszystkie ćwiczenia</h1><p class="mut">${Object.keys(EX).length} ćwiczeń: ${Object.values(EX).filter(e=>e.ig).length} z profilu fizjoterapeutki i ${Object.values(EX).filter(e=>e.fifa).length} z programu FIFA 11+ Kids.</p>`;
+ ORDER.forEach(c=>{const ids=Object.keys(EX).filter(k=>EX[k].c===c);h+=`<h2 style="margin-top:18px">${CATS[c]}</h2>`;
+  ids.forEach(id=>{const e=EX[id];h+=`<details class="card"><summary>${e.n}</summary>${exInfo(id,S.week,false)}</details>`})});
+ return h+`</div>`;
+}
+function vidLink(id){const e=EX[id];
+ if(e.ig)return `https://www.instagram.com/reel/${e.ig}/`;
+ return 'https://www.youtube.com/results?search_query='+encodeURIComponent('FIFA 11+ Kids '+{f_bieg:'running game',f_skate:'skating jumps',f_onelegjump:'single leg jumps',f_stance:'single leg stance',f_push:'press-ups',f_spider:'spiderman',f_roll:'sideways roll'}[id]);
+}
+function exInfo(id,w,inRun){const e=EX[id],st=stageOf(w);
+ const vid=e.ig&&embedOK&&inRun?`<div class="video"><iframe src="https://www.instagram.com/p/${e.ig}/embed/" loading="lazy" title="Film instruktażowy: ${esc(e.n)}" allow="autoplay; encrypted-media"></iframe></div>`:'';
+ return `<div class="why"><b>Po co?</b> ${e.why}<div style="margin-top:6px">${e.eff.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
+ <b>Jak to zrobić:</b><ol class="how">${e.how.map(x=>`<li>${x}</li>`).join('')}</ol>
+ ${e.lv?`<p class="small"><b>Wersja na Twój etap (poziom ${st===1?'1–2':st===2?'3':'4–5'}):</b> ${e.lv[st-1]}</p>`:''}
+ <p class="small"><b>Dawka w tyg. ${w}:</b> ${doseTxt(id,w)}${e.r?` · przerwa ${e.r} s`:''}</p>
+ ${vid}<div class="row"><a class="btn ghost" href="${vidLink(id)}" target="_blank" rel="noopener">▶ ${e.ig?'Filmik instruktażowy (Instagram)':'Filmik FIFA 11+ Kids (YouTube)'}</a></div>`;
+}
+function prog(){
+ const n=S.done.length,mins=S.done.reduce((a,x)=>a+(x.mins||0),0),weeksFull=new Set(S.done.map(x=>x.w)).size;
+ const full=[...Array(12)].map((_,i)=>doneIn(i+1).length>=3).filter(Boolean).length;
+ const lvl=Math.min(100,Math.round(n/36*100));
+ const BAD=[[1,'Pierwszy trening'],[3,'Pierwszy tydzień'],[9,'Rozgrzany zawodnik'],[12,'Etap 1 zaliczony'],[18,'Połowa drogi'],[24,'Etap 2 zaliczony'],[30,'Prawie mistrz'],[36,'Mały Mistrz!']];
+ let h=`<div class="wrap"><h1>Twoje postępy</h1>
+ <div class="stats"><div class="stat"><b>${n}</b>treningów</div><div class="stat"><b>${mins}</b>minut</div><div class="stat"><b>${full}</b>pełnych tyg.</div></div>
+ <div class="card"><h3>Poziom zaawansowania</h3><div class="hbar"><span>Program</span><div class="t"><i style="width:${lvl}%"></i></div><span class="v">${lvl}%</span></div>
+ ${STAGES.map((st,i)=>{const c=S.done.filter(x=>stageOf(x.w)===i+1).length;return `<div class="hbar"><span>Etap ${i+1}</span><div class="t"><i style="width:${Math.round(c/12*100)}%"></i></div><span class="v">${c}/12</span></div>`}).join('')}</div>
+ <div class="card"><h3>Odznaki</h3><div class="badges">${BAD.map(([k,t])=>`<span class="badge ${n>=k?'on':''}">${n>=k?'★ ':''}${t}</span>`).join('')}</div></div>
+ <div class="card"><h3>Testy sprawności</h3>`;
+ if(!S.tests.length)h+=`<p class="mut">Brak wyników. Zrób pierwszy test – to Twój punkt startowy.</p>`;
+ else TESTS.forEach(t=>{h+=`<p style="margin:12px 0 2px"><b>${t.n}</b></p>`;S.tests.forEach((r,i)=>{const v=+r[t.k]||0;h+=`<div class="hbar"><span>${i===0?'Start':'Tydz. '+r.w}</span><div class="t"><i style="width:${Math.min(100,v/t.max*100)}%"></i></div><span class="v">${v} ${t.u}</span></div>`});
+  if(S.tests.length>1){const a=+S.tests[0][t.k]||0,b=+S.tests[S.tests.length-1][t.k]||0,d=b-a;h+=`<p class="small ${d>0?'':'mut'}">${d>0?`Lepiej o ${d} ${t.u}! 💪`:d===0?'Tak samo – trenujemy dalej.':'Gorszy dzień? Zdarza się – liczy się trend.'}</p>`}});
+ h+=`<button class="btn ghost" data-v2="test" style="margin-top:10px">+ Nowy test</button></div>
+ <div class="card"><h3>Historia</h3>${n?S.done.slice().reverse().slice(0,15).map(x=>`<div class="ex" style="grid-template-columns:auto minmax(0,1fr)"><span class="chip">${esc(x.u)}</span><span>${new Date(x.d).toLocaleDateString('pl-PL')} · tydz. ${x.w} · ${x.mins} min · ${['','😓 ciężko','🙂 w sam raz','😀 łatwo'][x.rate]||''}</span></div>`).join(''):'<p class="mut">Pierwszy trening przed Tobą!</p>'}</div>
+ ${S.done.slice(-3).filter(x=>x.rate===1).length>=2?`<div class="note"><b>Dla rodzica:</b> ostatnie treningi były oceniane jako „ciężko”. Warto powtórzyć tydzień zamiast iść dalej.</div>`:''}
+ ${S.done.slice(-3).length===3&&S.done.slice(-3).every(x=>x.rate===3)?`<div class="card"><b>Dla rodzica:</b> 3 razy „łatwo” – jeśli technika jest dobra, można w Profilu zwiększyć czas treningu do 40 min.</div>`:''}
+ </div>`;
+ return h;
+}
+function setV(){
+ return `<div class="wrap"><h1>Profil</h1>
+ <label class="f" for="nm">Imię zawodnika</label><input id="nm" value="${esc(S.name)}" maxlength="20" autocomplete="off">
+ <label class="f" for="ag">Wiek</label><input id="ag" type="number" min="5" max="16" value="${+S.age}">
+ ${S.age<7?'<p class="note small">Program FIFA 11+ Kids jest dla dzieci 7–13 lat. Dla młodszych traktuj ćwiczenia jak zabawę, bez liczenia serii.</p>':S.age>13?'<p class="note small">Od 14 lat lepiej pasuje dorosła wersja – FIFA 11+. Ten plan nadal może być rozgrzewką.</p>':''}
+ <label class="f">Czas treningu</label><div class="seg" id="dur">${[20,30,40].map(d=>`<button aria-pressed="${S.dur===d}" data-d="${d}">${d} min</button>`).join('')}</div>
+ <p class="small mut">20 min = o jedną serię mniej, 40 min = o jedną serię więcej (rozgrzewka i wyciszenie bez zmian).</p>
+ <label class="f">Dźwięki</label><div class="seg" id="snd"><button aria-pressed="${S.sound}" data-s="1">Włączone</button><button aria-pressed="${!S.sound}" data-s="0">Wyłączone</button></div>
+ <label class="f" for="wk">Bieżący tydzień</label><select id="wk">${[...Array(12)].map((_,i)=>`<option value="${i+1}" ${S.week===i+1?'selected':''}>Tydzień ${i+1} (${STAGES[stageOf(i+1)-1].n})</option>`).join('')}</select>
+ <div class="card"><h3>Bezpieczeństwo</h3><ul class="small"><li>Trening zawsze pod okiem dorosłego, na antypoślizgowej powierzchni.</li><li>Ból (nie zmęczenie) = przerwa. Ból, który nie mija – lekarz lub fizjoterapeuta.</li><li>Gumy tylko lekkie; pchnięcia tylko delikatne.</li><li>Aplikacja nie zastępuje porady specjalisty. Filmy: profil @flaviasilveriopt (cele edukacyjne) i program FIFA 11+ Kids.</li></ul></div>
+ <div class="card"><h3>Kamera-trener</h3><p class="small">Przy ćwiczeniach z ikoną kamery telefon może liczyć przysiady i skoki, mierzyć czas na jednej nodze i podpowiadać (np. „kolana na zewnątrz”). Postaw telefon 2–3 m przed sobą tak, by było widać całe ciało. Obraz zostaje w telefonie – nic nie jest wysyłane.</p></div>
+ <button class="btn ghost" id="reset">Wyczyść wszystkie dane</button>
+ </div>`;
+}
+function testV(){
+ return `<div class="wrap"><h1>Test sprawności</h1><p class="mut">Rób go na początku i na koniec każdego etapu (tydzień 4, 8, 12). Po rozgrzewce!</p>
+ ${TESTS.map(t=>`<div class="card"><label class="f" for="t_${t.k}">${t.n} (${t.u})</label><p class="small mut">${t.h}</p><input id="t_${t.k}" type="number" inputmode="numeric" min="0" max="${t.max*2}"></div>`).join('')}
+ <button class="btn big" id="tsave">Zapisz wynik</button></div>`;
+}
+function render(){
+ const A=$('#app');
+ A.innerHTML=view==='home'?home():view==='plan'?planV():view==='lib'?lib():view==='prog'?prog():view==='set'?setV():testV();
+ A.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>startRun(b.dataset.go));
+ A.querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{S.week=+b.dataset.week;save();render()});
+ A.querySelectorAll('[data-v2]').forEach(b=>b.onclick=()=>{view=b.dataset.v2;render();scrollTo(0,0)});
+ if(view==='set'){
+  $('#nm').oninput=e=>{S.name=e.target.value.trim();save()};
+  $('#ag').onchange=e=>{S.age=Math.max(5,Math.min(16,+e.target.value||10));save();render()};
+  $('#dur').onclick=e=>{const d=e.target.dataset.d;if(d){S.dur=+d;save();render()}};
+  $('#snd').onclick=e=>{const s=e.target.dataset.s;if(s){S.sound=s==='1';save();render();beep()}};
+  $('#wk').onchange=e=>{S.week=+e.target.value;save()};
+  $('#reset').onclick=()=>modal(`<h3>Wyczyścić dane?</h3><p>Znikną treningi i testy.</p><div class="row"><button class="btn" id="yes">Tak, wyczyść</button><button class="btn ghost" id="no">Anuluj</button></div>`,()=>{$('#yes').onclick=()=>{S={name:'',age:10,dur:30,sound:true,week:1,done:[],tests:[]};save();closeModal();nav('home')};$('#no').onclick=closeModal});
+ }
+ if(view==='test')$('#tsave').onclick=()=>{const r={d:Date.now(),w:S.week};let any=0;TESTS.forEach(t=>{const v=$('#t_'+t.k).value;if(v!==''){r[t.k]=Math.max(0,+v);any=1}});if(!any)return;S.tests.push(r);save();nav('prog')};
+}
+function modal(html,bind){$('#modalc').innerHTML=html;$('#modal').classList.add('on');bind&&bind()}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ================= TRENING (runner) ================= */
+let R=null;
+function buildSteps(u,w){
+ const ids=STAGES[stageOf(w)-1][u],steps=[];
+ ids.forEach((id,k)=>{const d=dose(id,w),e=EX[id];steps.push({t:'intro',id,k});
+  for(let s=1;s<=d.s;s++){const sides=d.side?['lewa','prawa']:[''];sides.forEach((sd,j)=>{steps.push({t:'work',id,k,s,of:d.s,side:sd,a:d.a,m:d.m});
+    if(j<sides.length-1)steps.push({t:'rest',id,k,sec:d.m==='time'?10:8,lbl:'Zmiana strony'})});
+   if(s<d.s&&e.r)steps.push({t:'rest',id,k,sec:e.r,lbl:'Przerwa'})}});
+ return steps;
+}
+function startRun(u){
+ const w=S.week;R={u,w,steps:buildSteps(u,w),i:0,start:Date.now(),timer:0,left:0,paused:false,n:STAGES[stageOf(w)-1][u].length};
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
+ wake(true);$('#run').classList.add('on');document.body.style.overflow='hidden';drawStep();
+}
+function stopTimer(){clearInterval(R.timer);R.timer=0}
+function exitRun(){if(R)stopTimer();camStop();wake(false);$('#run').classList.remove('on');document.body.style.overflow='';R=null;render()}
+function ring(frac){const c=2*Math.PI*90;return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--bd)" stroke-width="14"/><circle id="rg" cx="100" cy="100" r="90" fill="none" stroke="var(--sun)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}"/></svg>`}
+function setRing(frac){const r=$('#rg');if(r){const c=2*Math.PI*90;r.setAttribute('stroke-dashoffset',c*(1-frac))}}
+function drawStep(){
+ stopTimer();const st=R.steps[R.i],e=EX[st.id],box=$('#run');
+ const top=`<div class="rtop"><div class="row" style="justify-content:space-between"><b>Trening ${R.u} · ćw. ${st.k+1}/${R.n}</b><button class="btn ghost" style="min-height:40px;color:#fff;border-color:rgba(255,255,255,.6)" id="xq">Zakończ</button></div><div class="bar"><i style="width:${R.i/R.steps.length*100}%"></i></div></div>`;
+ let body='';
+ if(st.t==='intro'){camStop();
+  body=`<div class="wrap"><span class="cat">${CATS[e.c]}</span>${e.fifa?' <span class="chip">FIFA 11+ Kids</span>':''}<h1 style="margin-top:4px">${e.n}</h1>${exInfo(st.id,R.w,true)}
+  ${e.cam?`<button class="btn ghost" id="camb" style="margin-top:8px">📷 Kamera-trener (${{squat:'liczy przysiady',jump:'sprawdza lądowanie',balance:'mierzy równowagę',plank:'pilnuje prostej pozycji'}[e.cam]})</button><div id="cam"></div>`:''}
+  <button class="btn big" id="go" style="margin-top:14px">Zaczynam! ▶</button></div>`;
+ }else if(st.t==='work'){
+  const timed=st.m==='time';
+  body=`<div class="wrap"><h2 style="text-align:center">${e.n}</h2><p class="phase">Seria ${st.s}/${st.of}${st.side?` · noga/strona ${st.side}`:''}</p>
+  <div class="clock">${ring(timed?1:0)}<div class="val"><div><b id="cv">${timed?st.a:st.a}</b><span>${timed?'sekund':'powtórzeń'}</span></div></div></div>
+  <p class="phase" id="ph">${timed?'Przygotuj się…':'Zrób spokojnie i dokładnie'}</p>
+  ${e.cam?`<div id="cam"></div>`:''}
+  <div class="ctrls">${timed?`<button class="btn ghost" id="pz">Pauza</button>`:`<button class="btn ghost" id="bk">◀ Wstecz</button>`}<button class="btn green" id="ok" style="grid-column:span ${timed?1:1}">${timed?'Gotowe':'Zrobione ✓'}</button><button class="btn ghost" id="sk">Pomiń</button></div>
+  <p class="small mut" style="text-align:center">${e.how[0]}</p>
+  <button class="btn ghost" id="pain" style="width:100%">Coś mnie boli</button></div>`;
+ }else{
+  const nx=R.steps[R.i+1],ne=nx?EX[nx.id]:null;
+  body=`<div class="wrap"><p class="phase">${st.lbl} – oddychaj spokojnie</p><div class="clock">${ring(1)}<div class="val"><div><b id="cv">${st.sec}</b><span>sekund</span></div></div></div>
+  ${ne?`<p style="text-align:center">Za chwilę: <b>${ne.n}</b>${nx.side?` · strona ${nx.side}`:''}</p>`:''}<div class="ctrls"><span></span><button class="btn green" id="sk">Dalej ▶</button><span></span></div></div>`;
+ }
+ box.innerHTML=top+body;box.scrollTop=0;
+ $('#xq').onclick=()=>modal(`<h3>Zakończyć trening?</h3><p>Postęp tej jednostki nie zostanie zapisany.</p><div class="row"><button class="btn" id="yes">Zakończ</button><button class="btn ghost" id="no">Trenuję dalej</button></div>`,()=>{$('#yes').onclick=()=>{closeModal();exitRun()};$('#no').onclick=closeModal});
+ if(st.t==='intro'){$('#go').onclick=next;const cb=$('#camb');if(cb)cb.onclick=()=>{cb.remove();camStart(e.cam)}}
+ else if(st.t==='work'){
+  $('#ok').onclick=()=>{sEnd();next()};$('#sk').onclick=next;$('#pain').onclick=painModal;
+  if(camOn)camMount();
+  if(st.m==='time'){let pre=3;const cv=$('#cv'),ph=$('#ph');cv.textContent=pre;sTick();
+   R.left=st.a;R.paused=false;
+   R.timer=setInterval(()=>{if(R.paused)return;
+    if(pre>1){pre--;cv.textContent=pre;sTick();return}
+    if(pre===1){pre=0;sStart();ph.textContent='Start! Dasz radę!';cv.textContent=R.left;setRing(1);return}
+    R.left--;cv.textContent=R.left;setRing(R.left/st.a);
+    if(R.left===Math.floor(st.a/2)&&st.a>=20)ph.textContent='Połowa! Tak trzymaj!';
+    if(R.left<=3&&R.left>0)sTick();
+    if(R.left<=0){sEnd();ph.textContent='Brawo!';stopTimer();setTimeout(next,700)}},1000);
+   $('#pz').onclick=e2=>{R.paused=!R.paused;e2.target.textContent=R.paused?'Wznów':'Pauza'}}
+  else{const b=$('#bk');b.onclick=()=>{if(R.i>0){R.i--;drawStep()}};if(camOn)camReset()}
+ }else{
+  $('#sk').onclick=next;R.left=st.sec;const cv=$('#cv');
+  R.timer=setInterval(()=>{R.left--;cv.textContent=Math.max(0,R.left);setRing(R.left/st.sec);if(R.left<=3&&R.left>0)sTick();if(R.left<=0){stopTimer();next()}},1000);
+ }
+}
+function next(){stopTimer();R.i++;if(R.i>=R.steps.length)finish();else{if(R.steps[R.i].t==='intro')camStop();drawStep()}}
+function painModal(){R.paused=true;modal(`<h3>Stop – odpocznij</h3><p>Zmęczenie jest OK, ale <b>ból</b> to sygnał, żeby przerwać to ćwiczenie. Powiedz rodzicowi, co i gdzie boli.</p><p class="small mut">Jeśli ból nie mija albo jest silny – skontaktujcie się z lekarzem lub fizjoterapeutą.</p><div class="row"><button class="btn" id="skp">Pomiń to ćwiczenie</button><button class="btn ghost" id="cont">Już dobrze, wracam</button></div>`,()=>{
+ $('#skp').onclick=()=>{closeModal();const k=R.steps[R.i].k;while(R.i<R.steps.length&&R.steps[R.i].k===k)R.i++;R.i--;next()};
+ $('#cont').onclick=()=>{closeModal();R.paused=false}})}
+function finish(){
+ camStop();const mins=Math.max(1,Math.round((Date.now()-R.start)/60000));let rate=2;
+ $('#run').innerHTML=`<div class="wrap" style="text-align:center;padding-top:40px"><div class="pop" style="font-size:72px">🏆</div><h1>Trening ${R.u} zaliczony!</h1><p>${mins} min ciężkiej pracy. ${CHEER[(S.done.length+2)%CHEER.length]}</p>
+ <div class="card"><h3>Jak było?</h3><div class="faces" id="fc"><button data-r="1" aria-pressed="false" aria-label="Ciężko">😓</button><button data-r="2" aria-pressed="true" aria-label="W sam raz">🙂</button><button data-r="3" aria-pressed="false" aria-label="Łatwo">😀</button></div><p class="small mut">Ta ocena pomaga rodzicowi dobrać tempo postępów.</p></div>
+ <button class="btn big" id="fin">Zapisz i zdobądź gwiazdkę ★</button></div>`;
+ sEnd();$('#fc').onclick=e=>{const r=e.target.closest('[data-r]');if(!r)return;rate=+r.dataset.r;$('#fc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===r))};
+ $('#fin').onclick=()=>{S.done=S.done.filter(x=>!(x.w===R.w&&x.u===R.u));S.done.push({d:Date.now(),w:R.w,u:R.u,mins,rate});
+  if(doneIn(R.w).length>=3&&S.week===R.w&&S.week<12&&wkIn(S.week)!==4)S.week++;save();exitRun();nav(S.done.length%3===0?'prog':'home')};
+}
+
+/* ================= KAMERA-TRENER (MediaPipe Pose, w przeglądarce) ================= */
+let camOn=false,camMode='',stream=null,pose=null,raf=0,CS={};
+const CAMHOST=document.createElement('div');CAMHOST.className='camwrap';
+CAMHOST.innerHTML='<video playsinline muted></video><canvas></canvas><div class="camcnt" hidden></div><div class="camfb">Kamera…</div>';
+const cvid=CAMHOST.querySelector('video'),ccan=CAMHOST.querySelector('canvas'),cfb=CAMHOST.querySelector('.camfb'),ccnt=CAMHOST.querySelector('.camcnt');
+function camMount(){const h=$('#cam');if(h&&!h.contains(CAMHOST))h.appendChild(CAMHOST)}
+function camReset(){CS={reps:0,down:false,hold:0,hx:[],air:false,base:null,last:performance.now()};ccnt.hidden=true}
+async function camStart(mode){
+ camMode=mode;camOn=true;camReset();camMount();cfb.textContent='Włączam kamerę…';
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});cvid.srcObject=stream;await cvid.play()}
+ catch(e){camOn=false;CAMHOST.remove();const h=$('#cam');if(h)h.innerHTML=`<p class="note small">Kamera niedostępna tutaj. Działa, gdy aplikacja jest otwarta jako osobna strona (np. zainstalowana na telefonie z GitHub Pages) i zgodzisz się na dostęp do kamery.</p>`;return}
+ try{if(!pose){cfb.textContent='Ładuję trenera-kamerę (pierwszy raz chwilę trwa)…';
+  const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const fs=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  pose=await V.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1})}}
+ catch(e){cfb.textContent='Nie udało się wczytać trenera-kamery (potrzebny internet).';return}
+ cfb.textContent='Stań tak, żeby było widać całe ciało';loop();
+}
+function camStop(){camOn=false;cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}CAMHOST.remove()}
+const ang=(a,b,c)=>{const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)+1e-6);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI};
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+let lastT=-1;
+function loop(){
+ if(!camOn||!pose)return;raf=requestAnimationFrame(loop);
+ if(cvid.readyState<2||cvid.currentTime===lastT)return;lastT=cvid.currentTime;
+ const res=pose.detectForVideo(cvid,performance.now()),L=res.landmarks&&res.landmarks[0];
+ const W=ccan.width=cvid.videoWidth,H=ccan.height=cvid.videoHeight,g=ccan.getContext('2d');g.clearRect(0,0,W,H);
+ if(!L){cfb.textContent='Nie widzę Cię – cofnij się, całe ciało w kadrze';return}
+ const vis=[23,24,25,26,27,28].every(i=>(L[i].visibility??1)>.5);
+ g.lineWidth=6;g.strokeStyle='#ffd23f';g.lineCap='round';BONES.forEach(([a,b])=>{g.beginPath();g.moveTo(L[a].x*W,L[a].y*H);g.lineTo(L[b].x*W,L[b].y*H);g.stroke()});
+ g.fillStyle='#fff';[11,12,23,24,25,26,27,28].forEach(i=>{g.beginPath();g.arc(L[i].x*W,L[i].y*H,7,0,7);g.fill()});
+ if(!vis){cfb.textContent='Pokaż całe nogi w kadrze';return}
+ const now=performance.now(),dt=(now-CS.last)/1000;CS.last=now;
+ const hipY=(L[23].y+L[24].y)/2,hipX=(L[23].x+L[24].x)/2,kL=ang(L[23],L[25],L[27]),kR=ang(L[24],L[26],L[28]);
+ const kneeW=Math.abs(L[25].x-L[26].x),ankW=Math.abs(L[27].x-L[28].x),valgus=ankW>.06&&kneeW<ankW*.75;
+ let msg='',good=true;
+ if(camMode==='squat'){const k=Math.min(kL,kR);
+  if(!CS.down&&k<115){CS.down=true}
+  if(CS.down&&valgus){msg='Kolana na zewnątrz – nad palcami!';good=false}
+  if(CS.down&&k>160){CS.down=false;CS.reps++;beep(988,90,.2);msg='Dobrze! '+CS.reps}
+  if(!msg)msg=CS.down?'Teraz w górę na palce!':'Przysiad – plecy proste';
+  ccnt.hidden=false;ccnt.textContent=CS.reps}
+ else if(camMode==='balance'){const raised=Math.abs(L[27].y-L[28].y)>.05;CS.hx.push(hipX);if(CS.hx.length>30)CS.hx.shift();
+  const m=CS.hx.reduce((a,b)=>a+b,0)/CS.hx.length,sd=Math.sqrt(CS.hx.reduce((a,b)=>a+(b-m)**2,0)/CS.hx.length);
+  if(raised){CS.hold+=dt;
+   if(Math.abs(L[23].y-L[24].y)>.045){msg='Biodra poziomo!';good=false}else if(sd>.012){msg='Napnij brzuch, patrz w jeden punkt';good=false}else msg='Super stabilnie!';
+   if(valgus){msg='Kolano nóżki podporowej nad palcami';good=false}}
+  else msg='Unieś jedną nogę';
+  ccnt.hidden=false;ccnt.textContent=Math.floor(CS.hold)+' s'}
+ else if(camMode==='jump'){if(CS.base===null)CS.base=hipY;if(!CS.air)CS.base=CS.base*.95+hipY*.05;
+  if(!CS.air&&hipY<CS.base-.04){CS.air=true}
+  if(CS.air&&hipY>CS.base-.01){CS.air=false;CS.reps++;const soft=Math.min(kL,kR)<165;
+   if(valgus){msg='Lądowanie: kolana nie do środka!';good=false;beep(330,160,.2)}else if(!soft){msg='Ląduj miękko – ugnij kolana';good=false}else{msg='Piękne lądowanie!';beep(988,90,.2)}CS.msg=msg;CS.mt=now}
+  if(!msg)msg=CS.mt&&now-CS.mt<1500?CS.msg:'Skacz – sprawdzam lądowanie';
+  ccnt.hidden=false;ccnt.textContent=CS.reps}
+ else if(camMode==='plank'){const sh=L[11].visibility>L[12].visibility?L[11]:L[12],hp=L[11].visibility>L[12].visibility?L[23]:L[24],an=L[11].visibility>L[12].visibility?L[27]:L[28];
+  const a=ang(sh,hp,an),mid=(sh.y+an.y)/2;
+  if(a>160){msg='Prosta deska – świetnie!';CS.hold+=dt}else{good=false;msg=hp.y<mid?'Biodra trochę niżej':'Podnieś biodra – brzuch napięty'}
+  ccnt.hidden=false;ccnt.textContent=Math.floor(CS.hold)+' s'}
+ cfb.textContent=msg;cfb.style.background=good?'rgba(13,107,55,.8)':'rgba(228,87,46,.85)';
+}
+
+/* ================= START ================= */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>nav(t.dataset.v));
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+nav(S.done.length||S.name?'home':'set');
+if(!S.name){/* pierwszy start: profil */}
+}
+</script>
+</body>
+</html>
