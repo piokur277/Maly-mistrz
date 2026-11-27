@@ -6,6 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d6b37">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Mały Mistrz">
 <title>Mały Mistrz – trening</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -82,7 +86,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 .why{background:light-dark(#fff7d6,#2f2a12);border-radius:16px;padding:12px 14px;margin:10px 0}
 .how{margin:6px 0 0;padding-left:20px}
 .video{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:10px 0}
-.video iframe{width:100%;height:560px;border:0;display:block;background:#fff}
+.video iframe{width:100%;border:0;display:block;background:#fff}.video.ig iframe{height:min(640px,150vw)}.video.yt iframe{aspect-ratio:16/9;height:auto;background:#000}
 .camwrap{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:10px 0;aspect-ratio:4/3}
 .camwrap video,.camwrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .camfb{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;text-align:center}
@@ -409,17 +413,19 @@ function lib(){
   ids.forEach(id=>{const e=EX[id];h+=`<details class="card"><summary>${e.n}</summary>${exInfo(id,S.week,false)}</details>`})});
  return h+`</div>`;
 }
-function vidLink(id){const e=EX[id];
- if(e.ig)return `https://www.instagram.com/reel/${e.ig}/`;
- return 'https://www.youtube.com/results?search_query='+encodeURIComponent('FIFA 11+ Kids '+{f_bieg:'running game',f_skate:'skating jumps',f_onelegjump:'single leg jumps',f_stance:'single leg stance',f_push:'press-ups',f_spider:'spiderman',f_roll:'sideways roll'}[id]);
+const YT={f_bieg:'h-dPJyvFhCA',f_skate:'Z13C1OMTebk',f_stance:'nWgQC6ga-_w',f_push:'BvW9_y_7l1I',f_onelegjump:'ccUdcHO8Kvo',f_spider:'b9sahE1oHFE',f_roll:'WCRZk7d5dm4'};
+function vidLink(id){const e=EX[id];return e.ig?`https://www.instagram.com/reel/${e.ig}/`:`https://www.youtube.com/watch?v=${YT[id]}`}
+function vidEmbed(id){const e=EX[id];
+ if(!embedOK)return '';
+ if(e.ig)return `<div class="video ig"><iframe src="https://www.instagram.com/p/${e.ig}/embed/" loading="lazy" title="Film: ${esc(e.n)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no"></iframe></div>`;
+ return `<div class="video yt"><iframe src="https://www.youtube-nocookie.com/embed/${YT[id]}?rel=0&playsinline=1" loading="lazy" title="Film: ${esc(e.n)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
 }
 function exInfo(id,w,inRun){const e=EX[id],st=stageOf(w);
- const vid=e.ig&&embedOK&&inRun?`<div class="video"><iframe src="https://www.instagram.com/p/${e.ig}/embed/" loading="lazy" title="Film instruktażowy: ${esc(e.n)}" allow="autoplay; encrypted-media"></iframe></div>`:'';
- return `<div class="why"><b>Po co?</b> ${e.why}<div style="margin-top:6px">${e.eff.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
+ return `${vidEmbed(id)}<div class="why"><b>Po co?</b> ${e.why}<div style="margin-top:6px">${e.eff.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
  <b>Jak to zrobić:</b><ol class="how">${e.how.map(x=>`<li>${x}</li>`).join('')}</ol>
  ${e.lv?`<p class="small"><b>Wersja na Twój etap (poziom ${st===1?'1–2':st===2?'3':'4–5'}):</b> ${e.lv[st-1]}</p>`:''}
  <p class="small"><b>Dawka w tyg. ${w}:</b> ${doseTxt(id,w)}${e.r?` · przerwa ${e.r} s`:''}</p>
- ${vid}<div class="row"><a class="btn ghost" href="${vidLink(id)}" target="_blank" rel="noopener">▶ ${e.ig?'Filmik instruktażowy (Instagram)':'Filmik FIFA 11+ Kids (YouTube)'}</a></div>`;
+ <div class="row"><a class="btn ghost" href="${vidLink(id)}" target="_blank" rel="noopener">${embedOK?'Film nie działa? Otwórz w ':'▶ Filmik instruktażowy – '}${e.ig?'Instagramie':'YouTube'}</a></div>`;
 }
 function prog(){
  const n=S.done.length,mins=S.done.reduce((a,x)=>a+(x.mins||0),0),weeksFull=new Set(S.done.map(x=>x.w)).size;
@@ -504,7 +510,7 @@ function drawStep(){
  const top=`<div class="rtop"><div class="row" style="justify-content:space-between"><b>Trening ${R.u} · ćw. ${st.k+1}/${R.n}</b><button class="btn ghost" style="min-height:40px;color:#fff;border-color:rgba(255,255,255,.6)" id="xq">Zakończ</button></div><div class="bar"><i style="width:${R.i/R.steps.length*100}%"></i></div></div>`;
  let body='';
  if(st.t==='intro'){camStop();
-  body=`<div class="wrap"><span class="cat">${CATS[e.c]}</span>${e.fifa?' <span class="chip">FIFA 11+ Kids</span>':''}<h1 style="margin-top:4px">${e.n}</h1>${exInfo(st.id,R.w,true)}
+  body=`<div class="wrap"><span class="cat">${CATS[e.c]}</span>${e.fifa?' <span class="chip">FIFA 11+ Kids</span>':''}<h1 style="margin:4px 0 6px">${e.n}</h1>${exInfo(st.id,R.w,true)}
   ${e.cam?`<button class="btn ghost" id="camb" style="margin-top:8px">📷 Kamera-trener (${{squat:'liczy przysiady',jump:'sprawdza lądowanie',balance:'mierzy równowagę',plank:'pilnuje prostej pozycji'}[e.cam]})</button><div id="cam"></div>`:''}
   <button class="btn big" id="go" style="margin-top:14px">Zaczynam! ▶</button></div>`;
  }else if(st.t==='work'){
@@ -623,6 +629,7 @@ function loop(){
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>nav(t.dataset.v));
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 nav(S.done.length||S.name?'home':'set');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 if(!S.name){/* pierwszy start: profil */}
 }
 </script>
